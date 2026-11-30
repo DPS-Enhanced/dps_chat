@@ -4,6 +4,23 @@
 
 local open = false
 
+-- The page lives in dps_hud, so the city needs one page for the HUD and this box and not two.
+-- These three names stand in for the game's own calls of the same name, so the rest of this file
+-- reads as it always did. A message goes to the HUD's page, focus is asked of the HUD, and what
+-- the page reports comes back as an event.
+local function SendNUIMessage(message) exports.dps_hud:ChatPage(message) end
+local function SetNuiFocus(keyboard, cursor) exports.dps_hud:ChatFocus(keyboard, cursor) end
+
+local pageHandlers = {}
+local function RegisterNUICallback(name, handler) pageHandlers[name] = handler end
+
+AddEventHandler('dps_hud:chat', function(name, data)
+    -- Only the HUD may report what its page did.
+    if GetInvokingResource() ~= 'dps_hud' then return end
+    local handler = pageHandlers[name]
+    if handler then handler(type(data) == 'table' and data or {}, function() end) end
+end)
+
 -- GTA's own online text chat also opens on T (the "ALL:" box); the default chat script switched it off, so we do too
 SetTextChatEnabled(false)
 local suggestions = {}   -- name -> { help, params }

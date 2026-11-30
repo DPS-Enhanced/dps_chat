@@ -30,7 +30,13 @@ It takes the place of the game's own chat.
 Version 1 of the [DPS look](https://github.com/DPS-Enhanced/dps-enhanced/blob/main/docs/design-language.md):
 round, cream, a small sun, haze, and the row in focus lit. No blur.
 
-**Nothing is loaded from the internet.** The two fonts ship in `html/fonts`.
+**This resource has no page of its own.** The box, the bubbles and the ring are drawn on the
+[DPS HUD](https://github.com/DPS-Enhanced/dps_hud)'s page, so the city has one screen layer
+fewer. Every page a resource opens is one more layer over the game, even when it shows nothing.
+This script keeps every rule: which commands a player sees, what a command does, who gets a
+bubble.
+
+Nothing is loaded from the internet.
 
 Sizes are drawn for a screen 1080 high and scale with the screen.
 
@@ -95,7 +101,9 @@ nothing.
 
 ## Requirements
 
-Nothing but a FiveM for GTAV Enhanced server. No framework, no other resource.
+- [dps_hud](https://github.com/DPS-Enhanced/dps_hud), whose page draws the box and the bubbles
+
+No framework is needed.
 
 Do not run it beside another chat.
 
@@ -123,21 +131,19 @@ There is no config file. These are constants in the code.
 | `client.lua` | `SHOW_MS` | 7000 | How long a bubble stays |
 | `client.lua` | `RANGE` | 25.0 | How far away a bubble is drawn |
 | `client.lua` | key | `t` | The key that opens the box. A player can change theirs in Settings, Key Bindings, FiveM. |
-| `html/style.css` | `.box` | bottom middle | Where the box sits, and its width |
+| `web/chat.css` in `dps_hud` | `.box` | bottom middle | Where the box sits, and its width |
 
 If you change `BUBBLE_RANGE`, change `RANGE` to match. The server decides who gets a bubble. The
 player's game decides when one is too far to draw.
 
 ## What is planned
 
-- The box moves into the DPS HUD's page, so the city has one screen layer fewer.
 - A small mark beside a staff command in the list.
 - For staff: a way to pin the box open, and a long answer shown in a pane.
 
 ## Known limits
 
 - **Not yet tried in game on Enhanced.** It starts clean on the test server.
-- The page is its own screen layer for now. See "What is planned".
 - The `/mapring` default spot was set for an older HUD and will want placing again.
 
 ## Licence
@@ -146,6 +152,9 @@ GPL-3.0-or-later. See `LICENSE`.
 
 ## Recent changes
 
+- **29 November 2026, v2.1.0.** The box, the bubbles and the ring are drawn on the DPS HUD's
+  page. This resource no longer has a page of its own, so the city has one screen layer fewer.
+  Nothing changes for a player or for a script that shows a bubble.
 - **29 November 2026, v2.0.0.** Brought to FiveM for GTAV Enhanced as `dps_chat`, in version 1
   of the DPS look. The box moved to the bottom middle. The bubbles match. The fonts ship inside
   the resource. Starts clean. Not yet tried in game.
