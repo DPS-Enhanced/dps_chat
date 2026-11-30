@@ -260,19 +260,25 @@ exports('ClearBubble', function(idOrEntity)
     for k, b in pairs(bubbles) do if b.entity == idOrEntity then bubbles[k] = nil end end
 end)
 
--- White ring around the round minimap: shown while GTA's radar is on screen. Checked four times a second and
--- only sent to the page when it changes, so it costs nothing while nothing changes.
+-- White ring around a round minimap. It is off until an admin has placed it with /mapring. With
+-- no saved spot there is nothing to line it up with, and it would sit loose on the screen.
+-- Checked four times a second and only sent to the page when it changes.
+local ringPlaced = false
 CreateThread(function()
     local shown = nil
     while true do
-        local on = not IsRadarHidden() and not IsPauseMenuActive() and IsMinimapRendering()
+        local on = ringPlaced and not IsRadarHidden() and not IsPauseMenuActive() and IsMinimapRendering()
         if on ~= shown then shown = on; SendNUIMessage({ action = 'ring', on = on }) end
         Wait(250)
     end
 end)
 
 -- /mapring (admins): drag the ring onto the minimap; the spot is kept on the server for everyone.
-RegisterNetEvent('dps-chat:ringpos', function(pos) SendNUIMessage({ action = 'ringpos', pos = Logic.validPos(pos) }) end)
+RegisterNetEvent('dps-chat:ringpos', function(pos)
+    local spot = Logic.validPos(pos)
+    ringPlaced = spot ~= nil
+    SendNUIMessage({ action = 'ringpos', pos = spot })
+end)
 CreateThread(function() TriggerServerEvent('dps-chat:getRingPos') end)
 RegisterCommand('mapring', function()
     if open then return end
