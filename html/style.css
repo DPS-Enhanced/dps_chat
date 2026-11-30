@@ -1,54 +1,75 @@
-/* DPS shell: navy panel, #ff7a45 accent, Orbitron / Roboto / Roboto Mono, no backdrop-filter. */
-:root { --cd-bg: rgba(12, 18, 34, 0.94); --cd-line: #283149; --cd-ink: #eef0f5; --cd-ink2: #a3a9ba; --cd-acc: #ff7a45; --cd-sel: rgba(255, 122, 69, 0.16); }
+/*
+  dps_chat: the command box, in version 1 of the DPS look.
+
+  Just a box. It shows only when the player opens it, and nothing stays on screen after.
+  Round, cream, a small sun, haze, and the row in focus lit. No blur. Nothing is loaded from
+  the internet: the two fonts ship in html/fonts.
+
+  Sizes are for a screen 1080 high and scale with the screen: 1u is one pixel at 1080.
+*/
+@font-face { font-family: 'Unbounded'; src: url('fonts/Unbounded-Variable.woff2') format('woff2'); font-weight: 200 900; }
+@font-face { font-family: 'Roboto'; src: url('fonts/Roboto-Regular.ttf') format('truetype'); font-weight: 400; }
+@font-face { font-family: 'Roboto'; src: url('fonts/Roboto-Medium.ttf') format('truetype'); font-weight: 500; }
+@font-face { font-family: 'Roboto'; src: url('fonts/Roboto-Bold.ttf') format('truetype'); font-weight: 700; }
+
+:root {
+  --u: calc(100vh / 1080);
+  --cream: #f2ead9;
+  --cream-quiet: rgba(242, 234, 217, 0.8);
+  --navy: #0e1a2b;
+  --haze: rgba(8, 16, 28, 0.68);
+  --haze-edge: 0 0 calc(var(--u) * 30) calc(var(--u) * 12) rgba(8, 16, 28, 0.28);
+  --sun: linear-gradient(135deg, #ffc24a 0%, #ff8a3d 48%, #ff5c8a 100%);
+  --bad: #e5383b;
+  --good: #4ec9b0;
+  --tide: cubic-bezier(0.16, 0.8, 0.3, 1);
+}
+
 html, body { margin: 0; background: transparent; overflow: hidden; font-family: Roboto, Arial, sans-serif; }
-/* sits just above the jg-hud status bar, flush to the left edge; slim and quiet. Tune bottom to match the status bar. */
-.box { position: fixed; right: 0; bottom: 6vh; width: 20vw; min-width: 300px; display: flex; flex-direction: column; gap: 4px; }
+
+/* The box: bottom middle, unless an admin has placed it elsewhere with /chatbox. */
+.box { position: fixed; left: 50%; bottom: calc(var(--u) * 56); width: calc(var(--u) * 720); transform: translateX(-50%); display: flex; flex-direction: column; animation: rise 300ms var(--tide) both; }
+.box.placed { transform: none; animation: none; }
 .box[hidden] { display: none; }
-/* the command box in the DPS bubble look: see-through orange, thin white outline, Roboto, CMD badge */
-.bar { display: flex; align-items: center; gap: 8px; background: rgba(255, 122, 69, 0.42); border: 3px solid #ffffff; border-radius: 16px; padding: 5px 10px; }
-.ctag { font: 700 13.5px Roboto, Arial, sans-serif; letter-spacing: .07em; line-height: 1; color: #14161f; background: #f4f1ea;
-  border: 1.5px solid #14161f; border-radius: 5px; padding: 2px 5px 1px; transform: rotate(-4deg); flex: none; }
-#in { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #ffffff; caret-color: #ffffff;
-  font: 700 13.5px Roboto, Arial, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
-#in::placeholder { color: rgba(255, 255, 255, 0.7); }
-/* the list floats above the line and grows upward: the box itself never changes size or moves */
-.sug { position: absolute; left: 0; right: 0; bottom: calc(100% + 5px); list-style: none; margin: 0; padding: 4px; display: flex; flex-direction: column; gap: 1px;
-  background: rgba(255, 122, 69, 0.42); border: 3px solid #ffffff; border-radius: 14px; max-height: 220px; overflow: hidden; }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, calc(var(--u) * 16)); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* One pill of haze, with a small sun. */
+.bar { display: flex; align-items: center; gap: calc(var(--u) * 14); height: calc(var(--u) * 58); padding: 0 calc(var(--u) * 20); border-radius: 999px; background: var(--haze); box-shadow: var(--haze-edge); }
+.sun { flex: none; width: calc(var(--u) * 18); height: calc(var(--u) * 18); border-radius: 50%; background: var(--sun); box-shadow: 0 0 calc(var(--u) * 12) calc(var(--u) * 2) rgba(255, 170, 80, 0.45); }
+#in { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--cream); caret-color: #ffc24a; font: 500 calc(var(--u) * 19) Roboto, Arial, sans-serif; }
+#in::placeholder { color: rgba(242, 234, 217, 0.5); }
+
+/* Matching commands list above the box and grow upward. The box itself never moves. */
+.sug { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--u) * 10); list-style: none; margin: 0; padding: calc(var(--u) * 10); display: flex; flex-direction: column; gap: calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 28); background: var(--haze); box-shadow: var(--haze-edge); max-height: calc(var(--u) * 420); overflow: hidden; }
 .sug:empty { display: none; }
-.sug li { padding: 3px 8px; border-radius: 9px; border: 1.5px solid transparent; color: #ffffff; display: flex; gap: 7px; align-items: baseline;
-  font: 700 12px Roboto, Arial, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
-.sug li.on { border-color: #ffffff; background: rgba(255, 255, 255, 0.12); }
-.sug li .n { color: #ffffff; }
-.sug li .p { opacity: .8; font-size: 11px; }
-.sug li .h { opacity: .78; font-weight: 400; font-size: 11px; margin-left: auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50%; }
-kbd { font: 11px 'Roboto Mono', monospace; border: 1px solid var(--cd-line); background: var(--cd-bg); border-radius: 4px; padding: 0 4px; color: var(--cd-ink); }
-/* move mode (/chatbox): drag the box anywhere; the spot is kept per player */
-.box.edit { cursor: move; outline: 1.5px dashed #ffffff; outline-offset: 3px; border-radius: 16px; }
+.sug li { display: flex; align-items: center; gap: calc(var(--u) * 12); min-height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 18); border-radius: 999px; color: var(--cream); font-size: calc(var(--u) * 16); }
+.sug li .n { font-weight: 700; }
+.sug li .p { color: var(--cream-quiet); }
+.sug li .h { margin-left: auto; color: var(--cream-quiet); font-size: calc(var(--u) * 15); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+/* Lit, not tinted: the row in focus. */
+.sug li.on { background: var(--cream); color: var(--navy); }
+.sug li.on .p, .sug li.on .h { color: rgba(14, 26, 43, 0.7); }
+
+/* Move mode (/chatbox): an admin drags the box. The spot is kept for every player. */
+.box.edit { cursor: move; outline: calc(var(--u) * 2) dashed var(--cream); outline-offset: calc(var(--u) * 6); border-radius: 999px; }
 .box.edit #in { pointer-events: none; }
 
-/* /me /do /try over a player's head: small cartoon bubbles on a see-through orange, thin white outline.
-   /me and /try are speech bubbles with a tail; /do is a square caption box. The tag badge colour tells them apart. */
+/* /me, /do and /try over a head: a small pill of haze with cream words. A cream chip says which. */
 .bubbles { position: fixed; inset: 0; pointer-events: none; }
-.bub { position: absolute; transform: translate(-50%, calc(-100% - 10px)) rotate(-1.5deg); max-width: 22vw; display: flex; align-items: center; gap: 6px;
-  background: rgba(255, 122, 69, 0.42); color: #ffffff; border: 1.5px solid #ffffff; border-radius: 16px;
-  padding: 4px 10px 5px; font: 700 12.5px Roboto, Arial, sans-serif; line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
-/* the tail: a turned square clipped to its lower half, so it never doubles the see-through fill */
-.bub::after { content: ""; position: absolute; left: 38%; bottom: -7px; width: 12px; height: 12px; transform: rotate(45deg); clip-path: polygon(100% 0, 100% 100%, 0 100%);
-  background: rgba(255, 122, 69, 0.42); border-right: 1.5px solid #ffffff; border-bottom: 1.5px solid #ffffff; border-bottom-right-radius: 3px; }
-.bub .tag, .bub .res { font: 700 13.5px Roboto, Arial, sans-serif; letter-spacing: .07em; line-height: 1; color: #14161f; background: var(--k); text-shadow: none;
-  border: 1.5px solid #14161f; border-radius: 5px; padding: 2px 5px 1px; flex: none; transform: rotate(-4deg); }
-.bub .res { transform: rotate(3deg); }
-.bub.me { --k: #5bc8e8; } .bub.me .txt { font-style: italic; }
-.bub.do { --k: #ffd29a; border-radius: 3px; transform: translate(-50%, calc(-100% - 6px)) rotate(1deg); }
-.bub.do::after { display: none; }
-.bub.try.ok { --k: #4ec98a; } .bub.try.no { --k: #ff6b6b; }
-.bub.npc { --k: #f4f1ea; }
-.bub.info { --k: #5bc8e8; border-radius: 3px; transform: translate(-50%, calc(-100% - 6px)) rotate(1deg); }
-.bub.info::after { display: none; }
+.bub { position: absolute; transform: translate(-50%, calc(-100% - var(--u) * 10)); max-width: 24vw; display: flex; align-items: center; gap: calc(var(--u) * 9);
+  padding: calc(var(--u) * 5) calc(var(--u) * 16) calc(var(--u) * 5) calc(var(--u) * 5); border-radius: calc(var(--u) * 20); background: var(--haze); color: var(--cream);
+  font: 500 calc(var(--u) * 16) Roboto, Arial, sans-serif; line-height: 1.3; }
+.bub .tag, .bub .res { flex: none; padding: calc(var(--u) * 3) calc(var(--u) * 10); border-radius: 999px; background: var(--k, var(--cream)); color: var(--navy); font: 800 calc(var(--u) * 12) Roboto, Arial, sans-serif; letter-spacing: 0.02em; }
+.bub .res { margin-right: calc(var(--u) * -8); }
+.bub.me .txt { font-style: italic; }
+.bub.try.ok .res { --k: var(--good); }
+.bub.try.no .res { --k: var(--bad); color: var(--cream); }
 
-/* white ring around the round minimap (GTA draws the map; jg-hud places it from the server layout, which players can't move).
-   Spot = jg-hud default layout "circularMinimap" at 2560x1440: top 38.9, right 18.2, size 261.8 px, as screen fractions. */
-.mapring { position: fixed; top: 2.7vh; right: 0.71vw; width: 18.18vh; height: 18.18vh; border: 3px solid #ffffff; border-radius: 50%; pointer-events: none; box-sizing: border-box; }
-.mapring.edit { outline: 1.5px dashed #ffffff; outline-offset: 6px; cursor: move; pointer-events: auto; }
-.ringhelp { position: fixed; left: 50%; bottom: 10vh; transform: translateX(-50%); background: rgba(255, 122, 69, 0.8); border: 1.5px solid #fff; border-radius: 16px;
-  padding: 6px 14px; color: #fff; font: 700 14px Roboto, Arial, sans-serif; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+/* A ring around the round minimap, placed by an admin with /mapring. */
+.mapring { position: fixed; top: 2.7vh; right: 0.71vw; width: 18.18vh; height: 18.18vh; border: calc(var(--u) * 3) solid var(--cream); border-radius: 50%; pointer-events: none; box-sizing: border-box; }
+.mapring.edit { outline: calc(var(--u) * 2) dashed var(--cream); outline-offset: calc(var(--u) * 6); cursor: move; pointer-events: auto; }
+.ringhelp { position: fixed; left: 50%; bottom: 10vh; transform: translateX(-50%); padding: calc(var(--u) * 10) calc(var(--u) * 22); border-radius: 999px; background: var(--haze); color: var(--cream);
+  font: 500 calc(var(--u) * 16) Roboto, Arial, sans-serif; }
+
+@media (prefers-reduced-motion: reduce) { .box { animation: none; } }

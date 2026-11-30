@@ -20,8 +20,8 @@
   let editing = false, drag = null;
   // a saved spot is { x, y } in percent of the screen (top-left corner of the box)
   function place(pos) {
-    if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number') { box.style.left = box.style.top = box.style.right = box.style.bottom = ''; return; }
-    box.style.right = 'auto'; box.style.bottom = 'auto'; box.style.left = pos.x + '%'; box.style.top = pos.y + '%';
+    if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number') { box.classList.remove('placed'); box.style.left = box.style.top = box.style.right = box.style.bottom = ''; return; }
+    box.classList.add('placed'); box.style.right = 'auto'; box.style.bottom = 'auto'; box.style.left = pos.x + '%'; box.style.top = pos.y + '%';
   }
   function openBox(list, pos) { place(pos); commands = list || []; input.value = '/'; sel = -1; hpos = -1; box.hidden = false; render(); grabFocus(); }
   // the page only gets keyboard focus a moment after the game hands it over: keep asking briefly
