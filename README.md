@@ -3,11 +3,6 @@
 A command box and nothing else, for FiveM for GTAV Enhanced. No chat feed. `/me`, `/do` and
 `/try` show over heads.
 
-![The command box at the bottom of the screen with two matching commands above it, and two bubbles over heads](docs/command-box.png)
-
-*The real box and bubbles drawn by the real code, over a drawn backdrop, not a picture taken in
-game. The job line and the speed belong to the DPS HUD, which shares the page.*
-
 ## What it is for
 
 DPS is a voice city. A text feed is clutter. Players and staff still need to run a command now
