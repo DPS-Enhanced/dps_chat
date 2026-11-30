@@ -6,7 +6,7 @@ name 'dps_chat'
 author 'DPS Enhanced'
 description 'A command box and nothing else: T opens it, type a /command, Enter runs it. No chat feed. /me, /do and /try show over heads.'
 repository 'https://github.com/DPS-Enhanced/dps_chat'
-version '2.1.0'
+version '2.2.0'
 license 'GPL-3.0-or-later'
 
 -- Takes the place of the game's own chat. Scripts that send chat messages or register

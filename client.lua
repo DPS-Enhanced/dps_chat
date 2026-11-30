@@ -87,21 +87,53 @@ RegisterNetEvent('dps-chat:pos', function(pos) sharedPos = Logic.validPos(pos) e
 CreateThread(function() TriggerServerEvent('dps-chat:getPos'); TriggerServerEvent('dps-chat:requestCommands') end)
 DeleteResourceKvp('dps-chat:pos')   -- the old per-player spot from the first version
 
-local function close()
+---Writes a line to the troubleshooting log in dps_core, when it is running.
+---@param message string
+---@param level? 'info' | 'warn' | 'error'
+local function log(message, level)
+    if GetResourceState('dps_core') ~= 'started' then return end
+    exports.dps_core:Log(message, level)
+end
+
+-- The page says "ready" once its text field really has the keyboard. Until it does, the box
+-- holds the keyboard without being able to hear a key, which is how a player gets trapped.
+local ready = false
+-- How long the page gets to say "ready" before the game takes the keyboard back.
+local READY_WITHIN_MS <const> = 2000
+
+---@param why? string written to the log when the box closes for a reason other than the player
+local function close(why)
     if not open then return end
     open = false
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'close' })
+    if why then log('command box closed: ' .. why, 'warn') end
 end
 
 local function openBox()
     if open or IsPauseMenuActive() then return end
-    open = true
+    open, ready = true, false
     if GetGameTimer() - commandsAt > 60000 then TriggerServerEvent('dps-chat:requestCommands') end
+    log(('command box opened (in a vehicle: %s)'):format(IsPedInAnyVehicle(PlayerPedId(), false) and 'yes' or 'no'))
     SetNuiFocus(true, true)   -- cursor on too: keyboard-only focus left the text box dead
     SendNUIMessage({ action = 'open', commands = commandList(), pos = savedPos() })
     SetTimeout(400, function() if open then SendNUIMessage({ action = 'commands', commands = commandList() }) end end)
+
+    -- The guard, on the game side, so it does not depend on the page working. If the page has
+    -- not said its text field has the keyboard in time, the game takes the keyboard back.
+    SetTimeout(READY_WITHIN_MS, function()
+        if open and not ready then close('the page did not take the keyboard in time, so the game took it back') end
+    end)
 end
+
+-- F10 or /unstick in dps_core: let go of the keyboard, whatever state the page is in.
+AddEventHandler('dps_core:unstick', function()
+    close('unstick was used')
+end)
+
+-- A script may call the stock chat's own export to add a message. This is a voice city, so the
+-- message is dropped. The export exists so that the call does not fail.
+exports('addMessage', function() end)
 
 RegisterCommand('+dpschat', openBox, false)
 RegisterCommand('-dpschat', function() end, false)
@@ -117,6 +149,15 @@ RegisterNUICallback('run', function(d, cb)
 end)
 
 RegisterNUICallback('close', function(_, cb) cb({ ok = true }); close() end)
+
+-- The page's text field has the keyboard. The guard in openBox stands down.
+RegisterNUICallback('ready', function(_, cb)
+    cb({ ok = true })
+    if open and not ready then
+        ready = true
+        log('command box has the keyboard')
+    end
+end)
 
 -- /chatbox: drag the box where you want it; Enter saves, Esc cancels, R puts it back in the corner
 RegisterCommand('chatbox', function()
