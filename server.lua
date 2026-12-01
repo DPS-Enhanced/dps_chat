@@ -6,6 +6,10 @@ local lastLine = {}  -- last /me or /do per player, to drop repeats
 local function now() return GetGameTimer() end
 local function allowed(src, name, gap) return Logic.rateOk(gate, name .. ':' .. src, now(), gap) end
 
+-- A script may call the stock chat's own export to add a message for a player. This is a voice
+-- city, so the message is dropped. The export exists so that the call does not fail.
+exports('addMessage', function() end)
+
 AddEventHandler('playerDropped', function()
     local src = source
     for _, k in ipairs({ 'cmds', 'bubble', 'pos', 'edit', 'setpos', 'ringget', 'ringedit', 'ringset' }) do gate[k .. ':' .. src] = nil end
