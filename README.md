@@ -13,14 +13,14 @@ screen after.
 
 ## What it does
 
-- **Press T.** One pill rises at the bottom middle of the screen, with a small sun.
+- **Press T.** The box opens at the front of the status strip, bottom left, with a small mark.
 - **Type.** Matching commands list above it, with what each one needs: `/fine [id] [amount]`.
   The one in focus lights up cream.
 - **Enter** runs it. **Esc** closes. **Tab** completes. **Up** and **Down** move through the list,
   or through your last 30 commands.
 - **There is no feed and no log.** Messages other scripts send to chat are dropped.
 - **`/me`, `/do` and `/try`** show as small bubbles over the head of the player who typed them.
-- **A player only sees commands they may run.** The server decides the list.
+- **A player only sees server commands they may run.** The server decides that list.
 - Other scripts can draw the same bubbles over an NPC, a vehicle, an object or a spot.
 
 It takes the place of the game's own chat.
@@ -44,7 +44,10 @@ Sizes are drawn for a screen 1080 high and scale with the screen.
 
 - **The server decides which commands a player is offered.** A command is listed when the player
   passes its permission, `command.<name>`. A hidden command is still refused by the game if it is
-  typed anyway.
+  typed anyway. Commands registered on the player's own game, and commands a script has sent a
+  suggestion for, are always listed.
+- **The box cannot keep the keyboard.** If the page has not taken the keyboard within 2 seconds,
+  the game takes it back and the box closes.
 - **Everything typed is shown as plain text,** never as HTML. Text is cleaned on the server and
   again on every player's game.
 - **The `/try` result is rolled on the server.** A player cannot choose it.
@@ -68,7 +71,8 @@ Sizes are drawn for a screen 1080 high and scale with the screen.
 | `/chatbox` | Staff | Drag the box somewhere else, for every player |
 | `/mapring` | Staff | Place a ring around the round minimap, for every player |
 
-`/chatbox` and `/mapring` need the `admin` permission. Enter saves, Esc cancels, R resets.
+`/chatbox` and `/mapring` need the `admin` permission. Enter saves, Esc cancels, R resets. For
+`/mapring` the arrow keys nudge the ring.
 
 ## For other scripts
 
@@ -96,12 +100,14 @@ nothing.
   kept and shown in the box.
 - `chat:addMessage`, `chatMessage`, `chat:clear` and the template and mode events are accepted
   and ignored.
-- A script that calls an export of the game's own chat will fail. This has only the two exports
-  above.
+- The game's own chat export `addMessage` exists on both sides and does nothing, so the call
+  does not fail. A script that calls any other export of the game's own chat will fail.
 
 ## Requirements
 
 - [dps_hud](https://github.com/DPS-Enhanced/dps_hud), whose page draws the box and the bubbles
+- `dps_core` is not needed. With it, the box writes to the troubleshooting log, and closes when
+  `dps_core` fires `dps_core:unstick`.
 
 No framework is needed.
 
@@ -131,10 +137,12 @@ There is no config file. These are constants in the code.
 | `client.lua` | `SHOW_MS` | 7000 | How long a bubble stays |
 | `client.lua` | `RANGE` | 25.0 | How far away a bubble is drawn |
 | `client.lua` | key | `t` | The key that opens the box. A player can change theirs in Settings, Key Bindings, FiveM. |
-| `web/chat.css` in `dps_hud` | `.box` | bottom middle | Where the box sits, and its width |
+| `web/chat.css` in `dps_hud` | `.box` | on the status strip, bottom left | Where the box sits, and its width |
 
 If you change `BUBBLE_RANGE`, change `RANGE` to match. The server decides who gets a bubble. The
 player's game decides when one is too far to draw.
+
+The helpers in `shared/logic.lua` have tests. From the resource folder: `lua5.4 tests/run.lua`.
 
 ## What is planned
 
