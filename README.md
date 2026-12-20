@@ -143,7 +143,6 @@ player's game decides when one is too far to draw.
 
 ## Known limits
 
-- **Not yet tried in game on Enhanced.** It starts clean on the test server.
 - The `/mapring` default spot was set for an older HUD and will want placing again.
 
 ## Licence
@@ -157,4 +156,4 @@ GPL-3.0-or-later. See `LICENSE`.
   Nothing changes for a player or for a script that shows a bubble.
 - **29 November 2026, v2.0.0.** Brought to FiveM for GTAV Enhanced as `dps_chat`, in version 1
   of the DPS look. The box moved to the bottom middle. The bubbles match. The fonts ship inside
-  the resource. Starts clean. Not yet tried in game.
+  the resource.
