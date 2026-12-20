@@ -159,6 +159,11 @@ GPL-3.0-or-later. See `LICENSE`.
 
 ## Recent changes
 
+- **30 November 2026, v2.2.0.** The game takes the keyboard back if the box cannot use it. The
+  page says when its text field has the keyboard. If it has not said so within 2 seconds, the
+  box closes. The box also closes when `dps_core` fires `dps_core:unstick`. Opening and closing
+  are written to the troubleshooting log in `dps_core`, when it is running. The stock chat's
+  export `addMessage` now exists on both sides and does nothing, so a call to it does not fail.
 - **29 November 2026, v2.1.0.** The box, the bubbles and the ring are drawn on the DPS HUD's
   page. This resource no longer has a page of its own, so the city has one screen layer fewer.
   Nothing changes for a player or for a script that shows a bubble.
